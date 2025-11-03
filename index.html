@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>人生进度条 - 可视化你的人生旅程</title>
+    <meta name="description" content="计算你的人生进度，珍惜每一刻时光">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 800px;
+            padding: 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .subtitle {
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+        
+        .input-section {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            margin-bottom: 40px;
+            gap: 20px;
+        }
+        
+        .input-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 10px;
+            color: #34495e;
+            font-weight: 600;
+            text-align: left;
+        }
+        
+        input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus {
+            border-color: #3498db;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+        
+        button {
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+        }
+        
+        .progress-section {
+            margin: 40px 0;
+        }
+        
+        .progress-bar {
+            height: 30px;
+            background: #ecf0f1;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            position: relative;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            border-radius: 15px;
+            width: 0%;
+            transition: width 1s ease-in-out;
+        }
+        
+        .progress-text {
+            font-size: 1.2rem;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 5px;
+            margin: 30px 0;
+        }
+        
+        .grid-cell {
+            aspect-ratio: 1;
+            background: #ecf0f1;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        
+        .grid-cell.filled {
+            background: #2ecc71;
+            transform: scale(1.1);
+        }
+        
+        .grid-cell.future {
+            transition: background 0.5s ease;
+        }
+        
+        .message-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 30px;
+            text-align: center;
+            border-left: 5px solid #3498db;
+        }
+        
+        .message {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            color: #2c3e50;
+        }
+        
+        .share-section {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+        
+        .hashtags {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .hashtag {
+            background: #3498db;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .input-section {
+                flex-direction: column;
+            }
+            
+            .grid-container {
+                grid-template-columns: repeat(5, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>人生进度条</h1>
+        <p class="subtitle">可视化你的人生旅程，珍惜每一刻时光</p>
+        
+        <div class="input-section">
+            <div class="input-group">
+                <label for="current-age">您当前的年龄</label>
+                <input type="number" id="current-age" min="1" max="120" placeholder="请输入年龄">
+            </div>
+            
+            <div class="input-group">
+                <label for="expected-age">期望达到的年龄</label>
+                <input type="number" id="expected-age" min="1" max="120" placeholder="请输入年龄">
+            </div>
+        </div>
+        
+        <button id="calculate-btn">计算人生进度</button>
+        
+        <div class="progress-section" id="progress-section" style="display: none;">
+            <p class="progress-text" id="progress-text">您已经度过了人生的 0%</p>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            
+            <div class="grid-container" id="grid-container"></div>
+            
+            <div class="message-section">
+                <p class="message" id="message"></p>
+            </div>
+            
+            <div class="share-section">
+                <p>截图分享到朋友圈，与朋友一起思考人生</p>
+                <div class="hashtags">
+                    <div class="hashtag">#人生进度条</div>
+                    <div class="hashtag">#时间管理</div>
+                    <div class="hashtag">#珍惜时光</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('calculate-btn').addEventListener('click', function() {
+            const currentAge = parseInt(document.getElementById('current-age').value);
+            const expectedAge = parseInt(document.getElementById('expected-age').value);
+            
+            if (isNaN(currentAge) || isNaN(expectedAge)) {
+                alert('请输入有效的年龄');
+                return;
+            }
+            
+            if (currentAge <= 0 || expectedAge <= 0) {
+                alert('年龄必须大于0');
+                return;
+            }
+            
+            if (currentAge >= expectedAge) {
+                alert('当前年龄不能大于或等于期望年龄');
+                return;
+            }
+            
+            // 计算进度百分比
+            const progress = (currentAge / expectedAge) * 100;
+            
+            // 更新进度条
+            document.getElementById('progress-fill').style.width = `${progress}%`;
+            document.getElementById('progress-text').textContent = `您已经度过了人生的 ${progress.toFixed(1)}%`;
+            
+            // 更新网格
+            updateGrid(currentAge, expectedAge);
+            
+            // 生成个性化消息
+            generateMessage(currentAge, expectedAge, progress);
+            
+            // 显示结果区域
+            document.getElementById('progress-section').style.display = 'block';
+            
+            // 滚动到结果区域
+            document.getElementById('progress-section').scrollIntoView({ behavior: 'smooth' });
+        });
+        
+        function updateGrid(currentAge, expectedAge) {
+            const gridContainer = document.getElementById('grid-container');
+            gridContainer.innerHTML = '';
+            
+            // 根据进度选择未来格子的颜色
+            const progress = (currentAge / expectedAge) * 100;
+            let futureColor;
+            
+            if (progress >= 70) {
+                futureColor = '#FF6B6B'; // 温暖红色，代表珍惜余下时光
+            } else if (progress >= 50) {
+                futureColor = '#4ECDC4'; // 青蓝色，代表黄金时期
+            } else if (progress >= 30) {
+                futureColor = '#45B7D1'; // 蓝色，代表探索与可能
+            } else {
+                futureColor = '#96CEB4'; // 绿色，代表成长与希望
+            }
+            
+            // 创建100个格子代表完整人生
+            for (let i = 0; i < 100; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'grid-cell';
+                
+                // 如果当前格子序号小于进度百分比，则标记为已度过（绿色）
+                if (i < (currentAge / expectedAge) * 100) {
+                    cell.classList.add('filled');
+                } else {
+                    // 未度过的格子使用根据进度选择的颜色
+                    cell.classList.add('future');
+                    cell.style.background = futureColor;
+                }
+                
+                gridContainer.appendChild(cell);
+            }
+        }
+        
+        function generateMessage(currentAge, expectedAge, progress) {
+            const messageElement = document.getElementById('message');
+            let message = '';
+            
+            if (progress >= 70) {
+                message = `您已成功闯关人生的大半场！剩下的时光是珍贵的礼物，请尽情去做那些让您心跳加速、眼睛发亮的事情，活出最真实的自己！`;
+            } else if (progress >= 50) {
+                message = `您的人生正处在黄金时期！既有丰富的经验积累，又有充足的时间去追求梦想。把握当下，让每一天都充满意义和喜悦！`;
+            } else if (progress >= 30) {
+                message = `精彩的人生旅程正在展开！您已经积累了宝贵的经验，前方还有无限可能等待探索。保持好奇，勇敢尝试，创造属于您的独特故事！`;
+            } else {
+                message = `您的人生刚刚启航，充满无限可能！这是积累知识、探索世界、塑造自我的黄金时期。珍惜每一天，勇敢追逐梦想！`;
+            }
+            
+            messageElement.textContent = message;
+        }
+    </script>
+</body>
+</html>
